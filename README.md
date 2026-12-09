@@ -1,55 +1,62 @@
 # Geospatial AI for Drought Monitoring in Adamawa State, Nigeria
 
-A research workflow for integrating satellite observations and climate reanalysis with geospatial analysis to characterise historical drought conditions across the 21 Local Government Areas (LGAs) of Adamawa State, Nigeria.
+A research portfolio documenting an Earth Engine and Python workflow for monthly climate and Earth-observation data processing, LGA-level historical drought characterisation, drought-index analysis and supporting diagnostics across Adamawa State, Nigeria.
 
-## Project scope
+## Research scope
 
-This repository documents an existing Google Earth Engine and Google Colab workflow for monthly climate and Earth-observation data processing, LGA-level summaries, drought-index calculation, trend analysis and visualisation.
+The original notebook is preserved at the repository root. It documents an existing 21-LGA boundary workflow and historical drought characterisation. It does **not** establish completion of the separate LGA-boundary positional-accuracy assessment or a three-month-ahead AI forecasting model.
 
-**This release documents historical drought characterisation. It does not claim to complete the separate LGA-boundary positional-accuracy assessment or a three-month-ahead AI forecasting model.**
+## Repository layout
 
-## Data sources documented in the workflow
+- `adamawa_historical_drought_characterisation_workflow.ipynb` — original Colab research notebook, retained as supplied.
+- `methodology_and_data.md` — dataset inventory, temporal coverage and processing sequence.
+- `quality_control_and_reproducibility.md` — scientific and data quality-control checklist.
+- `source_code_audit.md` — provenance, technical audit and Version 2 change log.
+- `scripts/validate_exports.py` — structural checks for the six monthly Earth Engine CSV exports.
+- `tests/test_validate_exports.py` — synthetic unit tests for the validator.
+- `docs/version2_validation.md` — how to run the validation layer and interpret its results.
+- `requirements.txt` — Python environment baseline.
 
-| Dataset | Earth Engine collection / product | Role |
+## Data inputs documented in the notebook
+
+| Dataset | Earth Engine collection | Role |
 |---|---|---|
-| CHIRPS daily precipitation | `UCSB-CHG/CHIRPS/DAILY` | Monthly precipitation |
-| ERA5-Land monthly aggregated | `ECMWF/ERA5_LAND/MONTHLY_AGGR` | Meteorological variables used in water-balance/PET processing |
+| CHIRPS daily | `UCSB-CHG/CHIRPS/DAILY` | Monthly precipitation |
+| ERA5-Land monthly aggregated | `ECMWF/ERA5_LAND/MONTHLY_AGGR` | Meteorological variables for water-balance/PET processing |
 | MODIS vegetation indices | `MODIS/061/MOD13Q1` | EVI |
 | MODIS land-surface temperature | `MODIS/061/MOD11A2` | Daytime LST |
-| GLDAS Noah | Collection identifier specified in notebook | Soil-moisture input |
+| GLDAS Noah | Identifier defined in notebook | Soil-moisture inputs |
 | SRTM | `USGS/SRTMGL1_003` | Elevation ancillary input |
 
-The climate workflow is configured from January 1985 to an exclusive end date of 1 October 2026 (intended through September 2026). MODIS inputs begin in March 2000 and GLDAS begins in January 2000. Consequently, indicators do not all share the same temporal coverage. Consult [methodology_and_data.md](methodology_and_data.md) for details.
+The climate workflow is configured for January 1985–September 2026, while MODIS and GLDAS begin around 2000. Later notebook cells contain some August 2026 labels; actual date coverage must be verified from exported tables before reporting the final period.
 
-## Workflow
+## Structural validation
 
-1. Initialise Google Earth Engine.
-2. Load and inspect the existing 21-LGA boundary FeatureCollection.
-3. Build monthly source composites and LGA-level zonal summaries.
-4. Export source tables and validate identifiers, dates, duplicates and LGA coverage.
-5. Integrate source tables by LGA and month.
-6. Derive meteorological variables and PET inputs as implemented in the notebook.
-7. Calculate SPI/SPEI and satellite-derived vegetation, temperature and soil-moisture indicators.
-8. Summarise drought classes, events, seasonal behaviour, trends and associations.
-9. Export analytical tables, maps and visualisations.
+Install dependencies:
 
-## Repository contents
+```bash
+pip install -r requirements.txt
+```
 
-- `adamawa_historical_drought_characterisation_*.ipynb` — Colab workflow supplied for this project.
-- `methodology_and_data.md` — data inventory, processing sequence and temporal coverage.
-- `quality_control_and_reproducibility.md` — checks required before interpreting or publishing outputs.
-- `source_code_audit.md` — scope, provenance and audit notes for the supplied research scripts.
-- `.gitignore` — excludes local datasets, credentials and temporary files.
+Run the six-export structural validator against the Google Drive export folder:
 
-## Reproducibility and limitations
+```bash
+python scripts/validate_exports.py /path/to/Adamawa_Objective1
+```
 
-The notebook has not been independently executed end-to-end as part of this repository packaging. A working Earth Engine account, access to the relevant boundary asset, Google Drive export access and a compatible Colab/Python environment are required. Replace any private asset identifiers locally; do not publish credentials or private datasets.
+Run its synthetic unit tests:
 
-Before using results in a thesis or paper, complete the checks in [quality_control_and_reproducibility.md](quality_control_and_reproducibility.md), including data completeness, units, PET calculations, SPI/SPEI fitting diagnostics, missing-month treatment, statistical assumptions and spatial validation.
+```bash
+python -m unittest discover -s tests -v
+```
 
-## Research integrity and attribution
+These checks validate table structure, not scientific correctness. A passing test suite does not mean the Earth Engine exports or drought indices have been validated.
 
-The repository's [source-code audit](source_code_audit.md) distinguishes the Adamawa drought workflow from a separate landslide-SHAP notebook and an attributed Sentinel-2 R tutorial. Those separate materials are not represented here as original drought code.
+## Reproducibility requirements
+
+A fresh end-to-end run requires an Earth Engine account, an authorised 21-LGA boundary asset, Google Drive access and the relevant Python environment. Replace private project and asset placeholders locally. Never commit credentials or private data.
+
+Before using results in a thesis or publication, complete the checks in `quality_control_and_reproducibility.md` and `docs/version2_validation.md`, including units, monthly continuity, PET verification, SPI/SPEI distribution fitting, missing-data handling, statistical assumptions and spatial validation.
 
 ## Author
 
