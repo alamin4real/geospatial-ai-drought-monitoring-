@@ -1,0 +1,12 @@
+# Local data and credentials
+*.tif
+*.tiff
+*.csv
+*.xlsx
+*.gpkg
+*.geojson
+.env
+*service-account*.json
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
