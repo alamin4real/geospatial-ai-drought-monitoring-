@@ -1,28 +1,32 @@
-# Source-code audit and separation of portfolio projects
+# Source-code audit and Version 2 change log
 
-## Adamawa historical drought notebook
+## Scope of the supplied notebook
 
-The supplied notebook is a 99-cell Colab workflow. Its authored cell sequence and code are retained in the repository notebook; outputs and execution counters were cleared for a cleaner public source file. It contains repeated iterations, diagnostic cells and multiple numbered-cell sequences. It has not been executed end-to-end in this packaging step. Review and test the notebook in a fresh Colab runtime before describing it as fully reproducible.
+The original file `adamawa_historical_drought_characterisation_workflow.ipynb` is preserved unchanged. It contains 99 cells, with an initial Earth Engine export and local-analysis workflow followed by additional historical drought analysis and diagnostic cells. The sequence includes multiple numbered-cell series; users should inspect execution order and variable dependencies in a fresh runtime.
 
-The notebook's own opening statement is important: it uses an existing verified Earth Engine boundary and does not assess positional accuracy, compare alternative boundaries or select a boundary. It is therefore documented here as historical drought characterisation, not the boundary positional-accuracy objective.
+The initial workflow configures CHIRPS and ERA5-Land from January 1985 to an exclusive end date of 1 October 2026 (intended through September 2026), while MODIS begins in March 2000 and GLDAS in January 2000. Later appended analysis cells include labels and summaries referring to January 1985–August 2026. These different endpoints must be reconciled against the actual input data and final tables before publication. Do not describe the dataset as uniformly complete through September 2026 without checking.
 
-## SHAP / landslide notebook — separate project
+The initial workflow uses an existing verified 21-LGA Earth Engine boundary. It does not assess positional accuracy, compare alternative boundary datasets or select a boundary. That objective is outside the scope of this notebook.
 
-The supplied `SHAP_model.ipynb` is a landslide-susceptibility workflow using terrain, lithology, land cover, population, rainfall, SPI and related raster predictors. It is not a drought-forecasting notebook. Review identified issues to resolve before public release:
+## Specific technical points requiring verification
 
-- An early extraction cell converts sample coordinates to the raster grid without transforming WGS84 longitude/latitude to the raster CRS; a later cell contains a corrected transformation pattern. Remove or clearly supersede the earlier extraction cell.
-- A duplicate model-training cell performs a second split without stratification and overwrites the prior model.
-- SHAP is calculated on the full sample feature matrix rather than being clearly restricted to a held-out evaluation set.
-- Raster predictors are all resampled with bilinear interpolation, which is inappropriate for categorical layers such as land cover or lithology; use a resampling method appropriate to each variable.
-- Raster NoData/masks and class-code conventions need explicit handling before full-grid prediction and GeoTIFF export.
-- The coordinate labels in the prediction CSV should reflect the raster CRS unless coordinates are transformed back to longitude/latitude.
+1. **SPEI implementation and provenance:** the opening workflow contains a Python three-parameter log-logistic PWM implementation, while later cells refer to R-calculated 12-month indices and subsequent diagnostic fitting. Establish one documented authoritative method per scale and preserve the code, package versions, reference period and fit diagnostics used to produce final indices.
+2. **Temporal completeness:** rolling accumulations and calendar-month fitting must not silently bridge missing months. Confirm a complete monthly index per LGA before computing accumulations.
+3. **Trend inference:** the initial MK/Sen screening explicitly warns that autocorrelation-corrected or seasonal inference is needed before thesis-level significance claims. Later trend outputs must document the exact method used.
+4. **PET:** independently verify all FAO-56 Penman–Monteith inputs, units, monthly aggregation and wind-height adjustment. A code implementation is not validation of the resulting PET series.
+5. **Export metadata:** the ERA5-Land collection is constructed separately from the helper that sets `source_image_count`; confirm the exported ERA5 table's metadata and observation completeness.
+6. **Boundary asset:** private Earth Engine project and asset placeholders must be replaced locally with authorised identifiers. Do not commit credentials or private asset data.
+7. **Spatial outputs:** validate CRS, geometries, LGA identifier matching, map projection and classification rules against the actual boundary and outputs.
 
-Keep this notebook in a separate repository after correction and validation.
+## Version 2 additions
 
-## Sentinel-2 R machine-learning script — attribution required
+- `scripts/validate_exports.py`: structural validation for the six monthly CSV exports.
+- `tests/test_validate_exports.py`: synthetic unit tests for valid 21-LGA panels, duplicate LGA-month keys and missing LGAs.
+- `docs/version2_validation.md`: execution instructions and validation scope.
+- `requirements.txt`: Python package environment baseline.
 
-The supplied `MachineLearningScript.r` identifies itself as an exercise/tutorial by **Abdulhakim M. Abdi** and references Abdi (2020), DOI `10.1080/15481603.2019.1650447`. It uses caret with neural network, Random Forest and radial SVM classifiers, repeated cross-validation, raster prediction and confusion-matrix assessment. It contains a local Windows working-directory path and expects tutorial files such as `S2StackSmall.tif` and `Samples.csv`, which were not supplied. Do not present this script as wholly original work. Any adapted version must preserve attribution, comply with the source's reuse terms and document your own modifications.
+The synthetic unit tests do not execute Google Earth Engine, validate the user's exported data or certify scientific results. End-to-end execution still requires the author's Earth Engine project, authorised boundary asset, Drive access and actual exported CSVs.
 
-## Scope of this repository
+## Other research assets
 
-This first repository includes only the Adamawa historical drought workflow and its documentation. The landslide SHAP workflow and attributed Sentinel-2 R tutorial are intentionally excluded to avoid conflating research applications or provenance.
+The separate landslide-SHAP notebook and the Sentinel-2 R tutorial are not included in this repository. The latter identifies Abdulhakim M. Abdi as its author and should retain attribution if adapted. Do not conflate either project with the Adamawa drought workflow.
