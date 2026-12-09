@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 import pandas as pd
 
-from validate_exports import validate_table
+from scripts.validate_exports import validate_table
 
 
 class ValidateTableTests(unittest.TestCase):
